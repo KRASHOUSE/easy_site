@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>АГЕНТСВО ИИЗИ - СЫГРАЕМ В ИГРУ ?</title>
+
+  <!-- Iconify -->
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;900&family=Marck+Script&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-color: #000000;
+      --text-color: #FFFFFF;
+      --accent-color: #00FF85;
+      --subtext-color: #888888;
+      --font-main: 'Inter', sans-serif;
+      --spacing-unit: 8px;
+      --gold-color: #D4AF37;
+      --gold-gradient: linear-gradient(135deg, #D4AF37 0%, #F9E2AF 50%, #D4AF37 100%);
+    }
+
+    @property --rotate {
+      syntax: "<angle>";
+      initial-value: 132deg;
+      inherits: false;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: var(--font-main);
+      overflow-x: hidden;
+      margin: 0;
+      scroll-behavior: smooth;
+      height: 100vh;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+    }
+
+    section {
+      width: 100%;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    /* Background Grid/Circles Effect */
+    .background-fx {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.1;
+    }
+
+    .circle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border: 1px solid #333;
+      border-radius: 50%;
+    }
+
+    .circle:nth-child(1) {
+      width: 40vw;
+      height: 40vw;
+    }
+
+    .circle:nth-child(2) {
+      width: 60vw;
+      height: 60vw;
+    }
+
+    .circle:nth-child(3) {
+      width: 80vw;
+      height: 80vw;
+    }
+
+    /* Main Container */
+    .hero-container {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1;
+    }
+
+    /* Top Left Label */
+    .top-label {
+      position: absolute;
+      top: 15%;
+      left: 15%;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      color: var(--subtext-color);
+      text-transform: uppercase;
+      z-index: 10;
+    }
+
+    /* Big Text Behind Robot */
+    .big-text {
+      font-size: clamp(60px, 10vw, 180px);
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1;
+      white-space: nowrap;
+      z-index: 10;
+      display: flex;
+      pointer-events: none;
+      user-select: none;
+      text-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+      letter-spacing: -0.02em;
+      opacity: 0;
+      animation: fadeIn 1s ease-out forwards;
+    }
+
+    .big-text span {
+      display: block;
+    }
+
+    /* Robot Wrapper */
+    .robot-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 1.5s ease-in-out;
+      will-change: opacity;
+    }
+
+    .robot-wrapper img,
+    .robot-wrapper video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: drop-shadow(0 0 30px rgba(0, 0, 0, 0.8));
+    }
+
+    /* Sub Container for text + button */
+    .sub-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+      margin-top: 120px;
+      opacity: 0;
+      animation: fadeIn 1s ease-out 0.5s forwards;
+      z-index: 10;
+    }
+
+    .bottom-text {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: clamp(18px, 2.5vw, 28px);
+      color: #FFFFFF;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Green Arrow Button (Scroll Indicator) */
+    .action-btn {
+      width: 60px;
+      height: 60px;
+      background-color: var(--accent-color);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 0 20px rgba(0, 255, 133, 0.4);
+      animation: arrows 2.8s infinite;
+      text-decoration: none;
+    }
+
+    .action-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 40px rgba(0, 255, 133, 0.8);
+    }
+
+    @keyframes arrows {
+      0% {
+        transform: translateY(0);
+      }
+
+      10% {
+        transform: translateY(12%);
+      }
+
+      20% {
+        transform: translateY(0);
+      }
+
+      30% {
+        transform: translateY(12%);
+      }
+
+      40% {
+        transform: translateY(-12%);
+      }
+
+      50% {
+        transform: translateY(12%);
+      }
+
+      60% {
+        transform: translateY(0);
+      }
+
+      70% {
+        transform: translateY(12%);
+      }
+
+      80% {
+        transform: translateY(-12%);
+      }
+
+      90% {
+        transform: translateY(12%);
+      }
+
+      100% {
+        transform: translateY(0);
+      }
+    }
+
+    .action-btn iconify-icon {
+      font-size: 24px;
+      color: #000;
+    }
+
+    /* Chat Section Redesign */
+    .chat-section {
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .large-header {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      background: #000;
+      overflow: hidden;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #large-header {
+      background: #000;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ✅ FIX: фоновые эффекты — на заднем плане */
+    #chat-bg-fx {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* ✅ FIX: оба canvas позиционируем как фон */
+    #demo-canvas,
+    #neural-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chat-slide-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .chat-container-wrapper {
+      pointer-events: auto;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 450px;
+      max-width: 90%;
+      gap: 15px;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .chat-container-wrapper.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .telegram-chat {
+      width: 100%;
+      height: 85%;
+      background: #191c29;
+      backdrop-filter: blur(10px);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .telegram-chat::after {
+      position: absolute;
+      content: "";
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(90deg, #00CAB1, #7B00FF);
+      background-size: 200% 200%;
+      border-radius: 10px;
+      z-index: -1;
+      animation: animated_bg 3s ease infinite;
+      filter: blur(10px);
+      opacity: 0.8;
+    }
+
+    .telegram-chat::before {
+      position: absolute;
+      content: "";
+      top: -1px;
+      left: -1px;
+      right: -1px;
+      bottom: -1px;
+      background: linear-gradient(90deg, #00CAB1, #7B00FF);
+      background-size: 200% 200%;
+      border-radius: 9px;
+      z-index: -1;
+      animation: animated_bg 3s ease infinite;
+    }
+
+    @keyframes animated_bg {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    .chat-inner-container {
+      width: 100%;
+      height: 100%;
+      background: #191c29;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .chat-header {
+      padding: 15px 20px;
+      background: #242f3d;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    .bot-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-color);
+      overflow: hidden;
+      background: var(--gold-gradient);
+    }
+
+    .bot-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .bot-info h4 {
+      margin: 0;
+      font-size: 16px;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+    }
+
+    .bot-info p {
+      margin: 0;
+      font-size: 13px;
+      color: #D4AF37;
+      opacity: 1;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: linear-gradient(rgba(14, 22, 33, 0.9), rgba(14, 22, 33, 0.9)), url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
+      background-size: cover;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 15px;
+      line-height: 1.5;
+      position: relative;
+    }
+
+    .message.bot {
+      align-self: flex-start;
+      background: #242f3d;
+      color: #fff;
+      border-bottom-left-radius: 4px;
+      border-left: 3px solid var(--gold-color);
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: #2b5278;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-input-area {
+      padding: 15px 20px;
+      background: #17212b;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      border-top: 1px solid rgba(212, 175, 55, 0.1);
+    }
+
+    .chat-input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 30px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+
+    .chat-input:focus {
+      border-color: var(--gold-color);
+    }
+
+    .send-btn {
+      background: var(--gold-gradient);
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+      flex: 0 0 auto;
+    }
+
+    .send-btn:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 6px 25px rgba(212, 175, 55, 0.6);
+    }
+
+    /* ✅ FIX: ИДЕАЛЬНОЕ ЦЕНТРИРОВАНИЕ */
+    .send-btn iconify-icon {
+      font-size: 24px;
+      color: #FFFFFF;
+      display: flex;
+      /* Важно для корректного отображения custom element */
+      transform: none;
+      /* Убрал смещение */
+    }
+
+    .send-btn:hover iconify-icon {
+      color: #FFFFFF;
+    }
+
+    /* Typing Indicator Styling */
+    .typing-indicator {
+      display: none;
+      align-self: flex-start;
+      background: #242f3d;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 16px;
+      border-bottom-left-radius: 4px;
+      border-left: 3px solid #D4AF37;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .dots::after {
+      content: '';
+      animation: dots 1.5s infinite;
+    }
+
+    @keyframes dots {
+      0% {
+        content: '';
+      }
+
+      33% {
+        content: '.';
+      }
+
+      66% {
+        content: '..';
+      }
+
+      100% {
+        content: '...';
+      }
+    }
+
+    .tg-link-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: rgba(0, 136, 204, 0.1);
+      border: 1px solid rgba(0, 136, 204, 0.5);
+      border-radius: 20px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(5px);
+      margin-top: 5px;
+    }
+
+    .tg-link-btn:hover {
+      background: rgba(0, 136, 204, 0.2);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 136, 204, 0.3);
+    }
+
+    .tg-link-btn iconify-icon {
+      font-size: 20px;
+      color: #0088cc;
+    }
+
+    @media (max-width: 900px) {
+      .chat-slide-container {
+        flex-direction: column;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .chat-container-wrapper {
+        width: 90%;
+        height: 70%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .chat-container-wrapper {
+        max-height: 70vh;
+      }
+
+      .message {
+        font-size: 8px;
+        padding: 4px 8px;
+      }
+
+      .bot-info h4 {
+        font-size: 10px;
+      }
+
+      .bot-info p {
+        font-size: 8px;
+      }
+
+      .bot-avatar {
+        width: 30px;
+        height: 30px;
+      }
+
+      .tg-link-btn {
+        font-size: 8px;
+        padding: 4px 8px;
+        border-radius: 10px;
+      }
+
+      .chat-input {
+        font-size: 8px;
+        padding: 6px 10px;
+      }
+
+      .send-btn {
+        width: 30px;
+        height: 30px;
+      }
+
+      .send-btn iconify-icon {
+        width: 14px;
+        height: 14px;
+      }
+    }
+  </style>
+
+  <!-- GSAP for background animation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.20.3/TweenLite.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.20.3/easing/EasePack.min.js"></script>
+</head>
+
+<body>
+
+  <section class="hero-section">
+    <div class="background-fx">
+      <div class="circle"></div>
+      <div class="circle"></div>
+      <div class="circle"></div>
+    </div>
+
+    <div class="hero-container">
+      <div class="top-label">Агентство ИИЗИ Ai</div>
+
+      <div class="big-text" id="parallax-text">
+        СЫГРАЕМ?
+      </div>
+
+      <div class="robot-wrapper" id="robot">
+        <video id="robot-video" muted playsinline>
+          <source
+            src="https://www.dropbox.com/scl/fi/pfrxgzq4a8v003k3lysmk/compressed_goodversion.mp4?rlkey=ihx79ffamvu3my1q9b9yatgec&st=7btg1tak&raw=1"
+            type="video/mp4">
+        </video>
+        <img id="robot-img"
+          src="https://www.dropbox.com/scl/fi/nm1cgsnm04d1oigjo2e3t/image_robot.png?rlkey=fsi9ulw71wxyeiuco6i9t1e93&st=83v1x1qh&raw=1"
+          alt="Robot" style="display: none;">
+      </div>
+
+      <div class="sub-container">
+        <div class="bottom-text">
+          вы называете бизнес или услугу<br>а робот продает вам её
+        </div>
+        <a href="#chat" class="action-btn">
+          <iconify-icon icon="solar:arrow-down-linear"></iconify-icon>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="chat-section" id="chat">
+    <div id="large-header" class="large-header">
+      <div id="chat-bg-fx">
+        <!-- ✅ FIX: добавили demo-canvas, чтобы не падал Connect Three -->
+        <canvas id="demo-canvas"></canvas>
+        <canvas id="neural-canvas"></canvas>
+        <div class="bg-pulse-layer"></div>
+        <div id="mouse-glow"></div>
+      </div>
+
+      <div class="chat-slide-container">
+        <div class="chat-container-wrapper">
+          <div class="telegram-chat">
+            <div class="chat-inner-container">
+              <div class="chat-header">
+                <div class="bot-avatar">
+                  <img
+                    src="https://www.dropbox.com/scl/fi/24hqc7gjhb3yldj4kij6u/Sophia.jpg?rlkey=p2polxbl3h7ppgiqnvpacj0y7&st=mqjwfkg1&raw=1"
+                    alt="София">
+                </div>
+                <div class="bot-info">
+                  <h4>Менеджер София</h4>
+                  <p>online</p>
+                </div>
+              </div>
+
+              <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                  Я — ИИ, который может продать что угодно. Хотите увидеть, как я буду продавать ваш бизнес
+                  или услугу вам самим?<br><br>
+                  Это займёт 2 минуты, а в конце вы получите ценный приз: чек-лист для
+                  предпринимателя,
+                  которого нет в открытом доступе.
+                </div>
+              </div>
+
+              <form class="chat-input-area" id="chat-form">
+                <input type="text" class="chat-input" placeholder="Введите сообщение..." id="user-input"
+                  autocomplete="off">
+                <button type="submit" class="send-btn" aria-label="Отправить">
+                  <!-- ✅ FIX: иконка, которая точно есть -->
+                  <iconify-icon icon="solar:plain-3-bold"></iconify-icon>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <a href="https://t.me/manageriizy_bot" target="_blank" class="tg-link-btn">
+            <iconify-icon icon="logos:telegram"></iconify-icon>
+            Пообщаться в телеграм
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // --- Slide 1: Robot Logic ---
+    const robotVideo = document.getElementById('robot-video');
+    const robotImg = document.getElementById('robot-img');
+    const heroSection = document.querySelector('.hero-section');
+
+    const robotObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          robotImg.style.display = 'none';
+          robotVideo.style.display = 'block';
+          robotVideo.currentTime = 0;
+          robotVideo.play().catch(e => console.log("Autoplay blocked:", e));
+        }
+      });
+    }, { threshold: 0.5 });
+
+    robotObserver.observe(heroSection);
+
+    robotVideo.addEventListener('ended', () => {
+      robotVideo.style.display = 'none';
+      robotImg.style.display = 'block';
+    });
+
+    // --- Parallax Logic ---
+    const text = document.getElementById('parallax-text');
+    const MOVE_SENSITIVITY = 25;
+
+    document.addEventListener('mousemove', (e) => {
+      const screenWidth = window.innerWidth;
+      const screenHeight = window.innerHeight;
+
+      const xPos = (e.clientX - screenWidth / 2) / (screenWidth / 2);
+      const yPos = (e.clientY - screenHeight / 2) / (screenHeight / 2);
+
+      if (text) {
+        const textMoveX = -xPos * MOVE_SENSITIVITY;
+        const textMoveY = -yPos * MOVE_SENSITIVITY;
+        text.style.transform = `translate(${textMoveX}px, ${textMoveY}px)`;
+      }
+    });
+
+    // --- Chat & Webhook Logic ---
+    const chatForm = document.getElementById('chat-form');
+    const chatMessages = document.getElementById('chat-messages');
+    const userInput = document.getElementById('user-input');
+    const webhookUrl = 'https://qualayasateth.beget.app/webhook/eb06e419-0cc5-4f82-9229-e209acd22ccf/';
+
+    // --- New Background Effects Logic ---
+    const chatSection = document.getElementById('chat');
+    const chatWrapper = document.querySelector('.chat-container-wrapper');
+    const mouseGlow = document.getElementById('mouse-glow');
+    const neuralCanvas = document.getElementById('neural-canvas');
+    const nctx = neuralCanvas.getContext('2d');
+    const chatBgFx = document.getElementById('chat-bg-fx');
+
+    // Neural Network Animation + Large Particles
+    let particles = [];
+    const particleCount = 100;
+    const maxDist = 150;
+
+    function resizeCanvas() {
+      neuralCanvas.width = window.innerWidth;
+      neuralCanvas.height = window.innerHeight;
+    }
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * neuralCanvas.width;
+        this.y = Math.random() * neuralCanvas.height;
+        this.vx = (Math.random() - 0.5) * 0.8;
+        this.vy = (Math.random() - 0.5) * 0.8;
+        this.radius = Math.random() > 0.85 ? 4 + Math.random() * 4 : 1.2;
+        this.color = this.radius > 3 ? 'rgba(212, 175, 55, 0.8)' : 'rgba(212, 175, 55, 0.4)';
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > neuralCanvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > neuralCanvas.height) this.vy *= -1;
+      }
+      draw() {
+        nctx.beginPath();
+        nctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        nctx.fillStyle = this.color;
+        nctx.fill();
+        if (this.radius > 3) {
+          nctx.shadowBlur = 15;
+          nctx.shadowColor = 'rgba(212, 175, 55, 0.7)';
+        } else {
+          nctx.shadowBlur = 0;
+        }
+      }
+    }
+
+    function initParticles() {
+      particles = [];
+      for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+    }
+
+    function animateNeural() {
+      nctx.clearRect(0, 0, neuralCanvas.width, neuralCanvas.height);
+      particles.forEach(p => { p.update(); p.draw(); });
+
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < maxDist) {
+            nctx.beginPath();
+            nctx.strokeStyle = `rgba(212, 175, 55, ${0.1 * (1 - dist / maxDist)})`;
+            nctx.lineWidth = 0.5;
+            nctx.moveTo(particles[i].x, particles[i].y);
+            nctx.lineTo(particles[j].x, particles[j].y);
+            nctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateNeural);
+    }
+
+    // Golden Pulses Spawning (без CSS — просто чтобы не падало)
+    function spawnPulse() {
+      const pulse = document.createElement('div');
+      pulse.className = 'golden-pulse';
+
+      const side = Math.floor(Math.random() * 4);
+      let x, y;
+      if (side === 0) { x = Math.random() * 100; y = -10; }
+      else if (side === 1) { x = 110; y = Math.random() * 100; }
+      else if (side === 2) { x = Math.random() * 100; y = 110; }
+      else { x = -10; y = Math.random() * 100; }
+
+      pulse.style.setProperty('--startX', x + 'vw');
+      pulse.style.setProperty('--startY', y + 'vh');
+      pulse.style.left = '0';
+      pulse.style.top = '0';
+      pulse.style.animation = `pulseToCenter ${3 + Math.random() * 2}s linear forwards`;
+
+      chatBgFx.appendChild(pulse);
+      setTimeout(() => pulse.remove(), 5000);
+    }
+    setInterval(spawnPulse, 2000);
+
+    // Mouse Events
+    chatSection.addEventListener('mousemove', (e) => {
+      const rect = chatSection.getBoundingClientRect();
+      mouseGlow.style.left = (e.clientX - rect.left) + 'px';
+      mouseGlow.style.top = (e.clientY - rect.top) + 'px';
+      mouseGlow.style.opacity = '1';
+    });
+
+    chatSection.addEventListener('mouseleave', () => {
+      mouseGlow.style.opacity = '0';
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    initParticles();
+    animateNeural();
+
+    const chatObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) chatWrapper.classList.add('visible');
+        else chatWrapper.classList.remove('visible');
+      });
+    }, { threshold: 0.5 });
+
+    chatObserver.observe(chatSection);
+
+    chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const message = userInput.value.trim();
+      if (!message) return;
+
+      addMessage(message, 'user');
+      userInput.value = '';
+
+      try {
+        fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: message, timestamp: new Date().toISOString() }),
+          mode: 'no-cors'
+        });
+      } catch (error) {
+        console.error('Webhook Error:', error);
+      }
+    });
+
+    // ✅ один обработчик на кнопку
+    document.querySelector('.action-btn').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.querySelector('#chat').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    function addMessage(text, side) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `message ${side}`;
+      msgDiv.innerHTML = text.replace(/\n/g, '<br>');
+      chatMessages.appendChild(msgDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // --- Typing Indicator Logic ---
+    function showTyping(duration = 3000) {
+      let indicator = document.getElementById('typing-indicator');
+      if (!indicator) {
+        indicator = document.createElement('div');
+        indicator.id = 'typing-indicator';
+        indicator.className = 'typing-indicator';
+        indicator.innerHTML = 'Менеджер печатает<span class="dots"></span>';
+        chatMessages.appendChild(indicator);
+      }
+      indicator.style.display = 'block';
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      setTimeout(() => { indicator.style.display = 'none'; }, duration);
+    }
+    window.showTyping = showTyping;
+
+    // --- Animated Background Logic (Connect Three) ---
+    (function () {
+      var width, height, largeHeader, canvas, ctx, points, target, animateHeader = true;
+
+      initHeader();
+      initAnimation();
+      addListeners();
+
+      function initHeader() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        target = { x: width / 2, y: height / 2 };
+
+        largeHeader = document.getElementById('large-header');
+        largeHeader.style.height = height + 'px';
+
+        canvas = document.getElementById('demo-canvas');
+        canvas.width = width;
+        canvas.height = height;
+        ctx = canvas.getContext('2d');
+
+        points = [];
+        for (var x = 0; x < width; x = x + width / 20) {
+          for (var y = 0; y < height; y = y + height / 20) {
+            var px = x + Math.random() * width / 20;
+            var py = y + Math.random() * height / 20;
+            var p = { x: px, originX: px, y: py, originY: py };
+            points.push(p);
+          }
+        }
+
+        for (var i = 0; i < points.length; i++) {
+          var closest = [];
+          var p1 = points[i];
+          for (var j = 0; j < points.length; j++) {
+            var p2 = points[j]
+            if (!(p1 == p2)) {
+              var placed = false;
+              for (var k = 0; k < 5; k++) {
+                if (!placed) {
+                  if (closest[k] == undefined) {
+                    closest[k] = p2;
+                    placed = true;
+                  }
+                }
+              }
+
+              for (var k = 0; k < 5; k++) {
+                if (!placed) {
+                  if (getDistance(p1, p2) < getDistance(p1, closest[k])) {
+                    closest[k] = p2;
+                    placed = true;
+                  }
+                }
+              }
+            }
+          }
+          p1.closest = closest;
+        }
+
+        for (var i2 in points) {
+          var c = new Circle(points[i2], 2 + Math.random() * 2, 'rgba(255,255,255,0.3)');
+          points[i2].circle = c;
+        }
+      }
+
+      function addListeners() {
+        if (!('ontouchstart' in window)) {
+          window.addEventListener('mousemove', mouseMove);
+        }
+        window.addEventListener('resize', resize);
+      }
+
+      function mouseMove(e) {
+        var posx = posy = 0;
+        if (e.pageX || e.pageY) { posx = e.pageX; posy = e.pageY; }
+        else if (e.clientX || e.clientY) {
+          posx = e.clientX + document.body.scrollLeft + document.documentElement.scrollLeft;
+          posy = e.clientY + document.body.scrollTop + document.documentElement.scrollTop;
+        }
+        target.x = posx; target.y = posy;
+      }
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        largeHeader.style.height = height + 'px';
+        canvas.width = width;
+        canvas.height = height;
+      }
+
+      function initAnimation() {
+        animate();
+        for (var i in points) { shiftPoint(points[i]); }
+      }
+
+      function animate() {
+        if (animateHeader) {
+          ctx.clearRect(0, 0, width, height);
+          for (var i in points) {
+            if (Math.abs(getDistance(target, points[i])) < 4000) {
+              points[i].active = 0.3; points[i].circle.active = 0.6;
+            } else if (Math.abs(getDistance(target, points[i])) < 20000) {
+              points[i].active = 0.1; points[i].circle.active = 0.3;
+            } else if (Math.abs(getDistance(target, points[i])) < 40000) {
+              points[i].active = 0.02; points[i].circle.active = 0.1;
+            } else {
+              points[i].active = 0; points[i].circle.active = 0;
+            }
+            drawLines(points[i]);
+            points[i].circle.draw();
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      function shiftPoint(p) {
+        TweenLite.to(p, 1 + 1 * Math.random(), {
+          x: p.originX - 50 + Math.random() * 100,
+          y: p.originY - 50 + Math.random() * 100,
+          ease: Circ.easeInOut,
+          onComplete: function () { shiftPoint(p); }
+        });
+      }
+
+      function drawLines(p) {
+        if (!p.active) return;
+        for (var i in p.closest) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.closest[i].x, p.closest[i].y);
+          ctx.strokeStyle = 'rgba(156,217,249,' + p.active + ')';
+          ctx.stroke();
+        }
+      }
+
+      function Circle(pos, rad, color) {
+        var _this = this;
+        (function () {
+          _this.pos = pos || null;
+          _this.radius = rad || null;
+          _this.color = color || null;
+        })();
+
+        this.draw = function () {
+          if (!_this.active) return;
+          ctx.beginPath();
+          ctx.arc(_this.pos.x, _this.pos.y, _this.radius, 0, 2 * Math.PI, false);
+          ctx.fillStyle = 'rgba(156,217,249,' + _this.active + ')';
+          ctx.fill();
+        };
+      }
+
+      function getDistance(p1, p2) {
+        return Math.pow(p1.x - p2.x, 2) + Math.pow(p1.y - p2.y, 2);
+      }
+    })();
+  </script>
+</body>
+
+</html>
